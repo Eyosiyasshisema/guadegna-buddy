@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ጓደኛ (Buddy) — Your Ideal Friend</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    body { font-family: 'Inter', sans-serif; background-color: #0b141c; color: #e2e8f0; }
+
+    @keyframes slideInUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to   { transform: translateY(0);    opacity: 1; }
+    }
+    .animate-slideInUp { animation: slideInUp 0.8s ease-out forwards; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    .animate-fadeIn { animation: fadeIn 1.2s ease-out forwards; }
+
+    @keyframes fadeInRight {
+      from { transform: translateX(-20px); opacity: 0; }
+      to   { transform: translateX(0);     opacity: 1; }
+    }
+    .animate-fadeInRight { animation: fadeInRight 0.5s ease-out forwards; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .spinner { animation: spin 1s linear infinite; }
+
+    .custom-scrollbar::-webkit-scrollbar       { width: 8px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: #1f2937; border-radius: 10px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #4f46e5; border-radius: 10px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #6366f1; }
+
+    .msg-bubble { white-space: pre-wrap; word-break: break-word; }
+  </style>
+</head>
+<body class="text-white">
+<div class="relative min-h-screen flex flex-col justify-center items-center py-10 px-4 sm:px-6 lg:px-8">
+
+  <div class="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+    <div class="absolute -top-40 -left-40 w-96 h-96 bg-blue-700 rounded-full mix-blend-multiply filter blur-2xl opacity-30"></div>
+    <div class="absolute -bottom-20 -right-20 w-80 h-80 bg-purple-700 rounded-full mix-blend-multiply filter blur-2xl opacity-30"></div>
+    <div class="absolute inset-0 bg-gradient-to-br from-blue-900 via-transparent to-indigo-900 opacity-20"></div>
+  </div>
+
+  <main class="relative z-10 w-full max-w-7xl mx-auto space-y-20">
+
+    <section id="auth-section" class="text-center py-16 px-4 sm:px-6 lg:px-8 animate-fadeIn">
+      <div class="max-w-md mx-auto bg-gray-800 bg-opacity-70 backdrop-blur-lg p-8 rounded-3xl shadow-2xl border border-gray-700/50">
+        <h1 class="text-4xl sm:text-5xl font-extrabold mb-4 animate-slideInUp">
+          Welcome to <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500">ጓደኛ</span>
+        </h1>
+        <p class="text-gray-300 mb-8 animate-slideInUp">Your imaginary friend is waiting!</p>
+        <div class="space-y-4 animate-slideInUp">
+          <button id="show-login" class="w-full bg-gradient-to-r from-teal-500 to-blue-600 hover:from-teal-600 hover:to-blue-700 text-white font-semibold py-3 px-8 rounded-full shadow-lg transition-all duration-300 hover:scale-105 focus:outline-none focus:ring-4 focus:ring-teal-500/50">Login</button>
+          <button id="show-signup" class="w-full bg-gray-700/60 border border-gray-600 hover:bg-gray-700 text-gray-100 font-semibold py-3 px-8 rounded-full transition-all duration-200 focus:outline-none focus:ring-4 focus:ring-gray-600/50">Signup</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="login-section" class="hidden">
+      <div class="max-w-md mx-auto bg-gray-800 bg-opacity-70 backdrop-blur-lg p-8 rounded-3xl shadow-2xl border border-gray-700/50 relative">
+        <button id="back-to-auth-login" class="absolute top-4 left-4 text-gray-400 hover:text-white">
+          <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <h2 class="text-3xl font-bold text-center mb-6 mt-6">Login</h2>
+        <div id="login-error" class="hidden bg-red-900/60 border border-red-500 text-red-200 rounded-xl p-3 mb-4 text-sm"></div>
+        <form id="login-form" class="space-y-4">
+          <input type="email"    id="login-email"    placeholder="Email"    class="w-full bg-gray-700/60 border border-gray-600 rounded-xl p-4 text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all">
+          <input type="password" id="login-password" placeholder="Password" class="w-full bg-gray-700/60 border border-gray-600 rounded-xl p-4 text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all">
+          <button type="submit" id="login-btn" class="w-full bg-gradient-to-r from-teal-500 to-blue-600 hover:from-teal-600 hover:to-blue-700 text-white font-semibold py-3 rounded-full shadow-lg transition-all duration-300 hover:scale-105 focus:outline-none focus:ring-4 focus:ring-teal-500/50 flex items-center justify-center gap-2">
+            <span id="login-btn-text">Login</span>
+            <svg id="login-spinner" class="hidden spinner h-5 w-5" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" opacity=".25"/><path d="M22 12a10 10 0 01-10 10" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <section id="signup-section" class="hidden">
+      <div class="max-w-md mx-auto bg-gray-800 bg-opacity-70 backdrop-blur-lg p-8 rounded-3xl shadow-2xl border border-gray-700/50 relative">
+        <button id="back-to-auth-signup" class="absolute top-4 left-4 text-gray-400 hover:text-white">
+          <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <h2 class="text-3xl font-bold text-center mb-6 mt-6">Signup</h2>
+        <div id="signup-error" class="hidden bg-red-900/60 border border-red-500 text-red-200 rounded-xl p-3 mb-4 text-sm"></div>
+        <form id="signup-form" class="space-y-4">
+          <input type="text"     id="signup-username" placeholder="Username" class="w-full bg-gray-700/60 border border-gray-600 rounded-xl p-4 text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all">
+          <input type="email"    id="signup-email"    placeholder="Email"    class="w-full bg-gray-700/60 border border-gray-600 rounded-xl p-4 text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all">
+          <input type="password" id="signup-password" placeholder="Password" class="w-full bg-gray-700/60 border border-gray-600 rounded-xl p-4 text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all">
+          <button type="submit" id="signup-btn" class="w-full bg-gradient-to-r from-teal-500 to-blue-600 hover:from-teal-600 hover:to-blue-700 text-white font-semibold py-3 rounded-full shadow-lg transition-all duration-300 hover:scale-105 focus:outline-none focus:ring-4 focus:ring-teal-500/50 flex items-center justify-center gap-2">
+            <span id="signup-btn-text">Create Account</span>
+            <svg id="signup-spinner" class="hidden spinner h-5 w-5" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" opacity=".25"/><path d="M22 12a10 10 0 01-10 10" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <section id="personality-section" class="hidden">
+      <div class="max-w-3xl mx-auto bg-gray-800 bg-opacity-70 backdrop-blur-lg p-8 rounded-3xl shadow-2xl border border-gray-700/50 relative">
+        <h1 class="text-4xl font-extrabold mb-4 mt-6 animate-slideInUp">
+          Define Your <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500">ጓደኛ (Buddy)</span>
+        </h1>
+        <p class="text-gray-300 mb-8">Describe the ideal personality and give them a name. Your imaginary friend is waiting!</p>
+        <form id="personality-form" class="space-y-6">
+          <input type="text" id="buddy-name-input" placeholder="Give your ጓደኛ a name (e.g., Alex, Zara, Kira…)"
+            class="w-full bg-gray-700/60 border border-gray-600 rounded-xl p-4 text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all">
+          <textarea id="personality-input" rows="6"
+            placeholder="Describe their personality (e.g., 'A warm, witty companion who loves deep conversations about science, cracks jokes to lighten the mood, and always listens without judgment.')"
+            class="w-full bg-gray-700/60 border border-gray-600 rounded-xl p-4 text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all resize-none"></textarea>
+          <button type="submit" id="personality-btn"
+            class="w-full bg-gradient-to-r from-teal-500 to-blue-600 hover:from-teal-600 hover:to-blue-700 text-white font-semibold py-3 rounded-full shadow-lg transition-all duration-300 hover:scale-105 focus:outline-none focus:ring-4 focus:ring-teal-500/50 flex items-center justify-center gap-2">
+            <span id="personality-btn-text">Create My ጓደኛ (Buddy)</span>
+            <svg id="personality-spinner" class="hidden spinner h-5 w-5" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" opacity=".25"/><path d="M22 12a10 10 0 01-10 10" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <section id="chat-section" class="hidden">
+      <div class="max-w-3xl mx-auto bg-gray-800 bg-opacity-70 backdrop-blur-lg p-6 rounded-3xl shadow-2xl border border-gray-700/50">
+        <div class="flex justify-between items-center mb-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-teal-400 to-blue-500 flex items-center justify-center text-white font-bold text-lg" id="buddy-avatar">B</div>
+            <div>
+              <h2 class="text-xl font-bold text-gray-100">Chat with <span id="buddy-name-display" class="text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-blue-500"></span></h2>
+              <p class="text-xs text-gray-400">Your imaginary friend • Always remembers you</p>
+            </div>
+          </div>
+          <button id="logout-button" class="bg-red-500/80 hover:bg-red-600 text-white text-sm font-medium py-1.5 px-4 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-red-500/50">Logout</button>
+        </div>
+
+        <div id="chat-container" class="space-y-4 overflow-y-auto h-96 pr-2 custom-scrollbar mb-4 flex flex-col"></div>
+
+        <div id="typing-indicator" class="hidden flex items-start gap-2 mb-2">
+          <div class="bg-gray-700 rounded-2xl px-4 py-3 text-gray-300 text-sm flex gap-1 items-center">
+            <span class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay:0s"></span>
+            <span class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay:.15s"></span>
+            <span class="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style="animation-delay:.3s"></span>
+          </div>
+        </div>
+
+        <form id="chat-form" class="flex gap-3 mt-2">
+          <input type="text" id="chat-input" placeholder="Ask your ጓደኛ anything…"
+            class="flex-1 bg-gray-700/60 border border-gray-600 rounded-full px-5 py-3 text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-teal-500 transition-colors">
+          <button type="submit" id="send-btn"
+            class="bg-gradient-to-r from-teal-500 to-blue-600 text-white rounded-full w-12 h-12 flex items-center justify-center shadow-md transition-all duration-300 hover:scale-105 focus:outline-none focus:ring-4 focus:ring-teal-500/50 disabled:opacity-50">
+            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+          </button>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="relative z-10 text-center text-gray-500 py-10 mt-20 border-t border-gray-700 w-full max-w-7xl mx-auto">
+    &copy; 2025 ጓደኛ App. All Rights Reserved.
+  </footer>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const API = '/api';
+  let accessToken            = localStorage.getItem('buddy_token') || null;
+  let idealFriendConfig      = null;
+  let buddyName              = 'Buddy';
+  let isFirstMessageInSession = false; 
+  const sections = {
+    auth:        document.getElementById('auth-section'),
+    login:       document.getElementById('login-section'),
+    signup:      document.getElementById('signup-section'),
+    personality: document.getElementById('personality-section'),
+    chat:        document.getElementById('chat-section'),
+  };
+
+  const $ = id => document.getElementById(id);
+  function showSection(name) {
+    Object.values(sections).forEach(s => s.classList.add('hidden'));
+    sections[name].classList.remove('hidden');
+    sections[name].classList.add('animate-fadeIn');
+    if (name === 'chat') {
+      const c = $('chat-container');
+      c.scrollTop = c.scrollHeight;
+    }
+  }
+
+  function showError(id, msg) {
+    const el = $(id);
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    setTimeout(() => el.classList.add('hidden'), 6000);
+  }
+
+  function setLoading(btnId, spinnerId, textId, loading, label = '') {
+    const btn     = $(btnId);
+    const spinner = $(spinnerId);
+    const text    = $(textId);
+    btn.disabled  = loading;
+    spinner.classList.toggle('hidden', !loading);
+    if (label) text.textContent = loading ? '…' : label;
+  }
+
+  function appendMessage(text, sender, isHistory = false) {
+    const isUser = sender === 'You';
+    const wrap   = document.createElement('div');
+    wrap.classList.add('flex', 'flex-col', isUser ? 'items-end' : 'items-start', 'max-w-[78%]', isUser ? 'self-end' : 'self-start');
+
+    const name = document.createElement('div');
+    name.textContent = sender;
+    name.classList.add('text-gray-400', 'text-xs', 'mb-1', 'px-3', isUser ? 'text-right' : 'text-left');
+
+    const bubble = document.createElement('div');
+    bubble.classList.add('rounded-2xl', 'px-4', 'py-3', 'shadow-lg', 'msg-bubble', 'text-sm');
+    bubble.classList.add(isUser ? 'bg-indigo-600' : 'bg-purple-700', 'text-white');
+    if (!isHistory) bubble.classList.add('animate-fadeInRight');
+    bubble.textContent = text;
+
+    wrap.appendChild(name);
+    wrap.appendChild(bubble);
+    $('chat-container').appendChild(wrap);
+    $('chat-container').scrollTop = $('chat-container').scrollHeight;
+  }
+
+  function showTyping()  { $('typing-indicator').classList.remove('hidden'); $('chat-container').scrollTop = $('chat-container').scrollHeight; }
+  function hideTyping()  { $('typing-indicator').classList.add('hidden'); }
+
+  function updateBuddyUI(name) {
+    buddyName = name || 'Buddy';
+    $('buddy-name-display').textContent = buddyName;
+    $('buddy-avatar').textContent       = buddyName.charAt(0).toUpperCase();
+  }
+
+  async function apiFetch(path, options = {}) {
+    const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+    if (accessToken) headers['Authorization'] = `Bearer ${accessToken}`;
+    const res  = await fetch(`${API}${path}`, { ...options, headers });
+    const data = await res.json();
+    return { res, data };
+  }
+
+  async function tryRestoreSession() {
+    if (!accessToken) return showSection('auth');
+    try {
+      const { res, data } = await apiFetch('/history');
+      if (res.ok) {
+        updateBuddyUI(data.buddy_name);
+        idealFriendConfig      = null;  
+        isFirstMessageInSession = false;
+        $('chat-container').innerHTML = '';
+        if (data.history && data.history.length > 0) {
+          data.history.forEach(m => appendMessage(m.content, m.sender === 'human' ? 'You' : buddyName, true));
+        } else {
+          appendMessage(`Hey! I'm ${buddyName} 👋 — glad you're here. What's on your mind?`, buddyName, true);
+        }
+        showSection('chat');
+      } else if (res.status === 404) {
+        showSection('personality');
+      } else {
+        clearSession();
+        showSection('auth');
+      }
+    } catch {
+      clearSession();
+      showSection('auth');
+    }
+  }
+
+  function clearSession() {
+    accessToken = null;
+    localStorage.removeItem('buddy_token');
+    idealFriendConfig = null;
+    buddyName         = 'Buddy';
+    $('chat-container').innerHTML = '';
+  }
+
+  $('show-login').addEventListener('click',          () => showSection('login'));
+  $('show-signup').addEventListener('click',         () => showSection('signup'));
+  $('back-to-auth-login').addEventListener('click',  () => showSection('auth'));
+  $('back-to-auth-signup').addEventListener('click', () => showSection('auth'));
+
+  $('signup-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const username = $('signup-username').value.trim();
+    const email    = $('signup-email').value.trim();
+    const password = $('signup-password').value;
+    if (!username || !email || !password) return showError('signup-error', 'All fields are required.');
+
+    setLoading('signup-btn', 'signup-spinner', 'signup-btn-text', true, 'Create Account');
+    try {
+      const { res, data } = await apiFetch('/signup', {
+        method: 'POST',
+        body:   JSON.stringify({ username, email, password }),
+      });
+      if (res.ok) {
+        accessToken = data.access_token;
+        localStorage.setItem('buddy_token', accessToken);
+        showSection('personality');
+      } else {
+        showError('signup-error', data.detail || 'Signup failed. Try a different email.');
+      }
+    } catch {
+      showError('signup-error', 'Network error. Please try again.');
+    } finally {
+      setLoading('signup-btn', 'signup-spinner', 'signup-btn-text', false, 'Create Account');
+    }
+  });
+
+  $('login-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const email    = $('login-email').value.trim();
+    const password = $('login-password').value;
+    if (!email || !password) return showError('login-error', 'Email and password are required.');
+
+    setLoading('login-btn', 'login-spinner', 'login-btn-text', true, 'Login');
+    try {
+      const { res, data } = await apiFetch('/login', {
+        method: 'POST',
+        body:   JSON.stringify({ username: '', email, password }),
+      });
+      if (res.ok) {
+        accessToken = data.access_token;
+        localStorage.setItem('buddy_token', accessToken);
+        if (data.has_buddy) {
+          await tryRestoreSession();
+        } else {
+          showSection('personality');
+        }
+      } else {
+        showError('login-error', data.detail || 'Incorrect email or password.');
+      }
+    } catch {
+      showError('login-error', 'Network error. Please try again.');
+    } finally {
+      setLoading('login-btn', 'login-spinner', 'login-btn-text', false, 'Login');
+    }
+  });
+
+  $('personality-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const name        = $('buddy-name-input').value.trim() || 'Buddy';
+    const personality = $('personality-input').value.trim();
+    if (!personality) {
+      $('personality-input').classList.add('ring-2', 'ring-red-500');
+      return;
+    }
+    $('personality-input').classList.remove('ring-2', 'ring-red-500');
+
+    idealFriendConfig      = personality;
+    isFirstMessageInSession = true;
+    updateBuddyUI(name);
+    $('chat-container').innerHTML = '';
+    appendMessage(
+      `Hey there! I'm ${name} 🌟 — you can talk to me about anything. What's up?`,
+      name, true
+    );
+    showSection('chat');
+  });
+
+  $('chat-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const userMessage = $('chat-input').value.trim();
+    if (!userMessage) return;
+    if (!accessToken) {
+      appendMessage('Your session expired. Please log in again.', buddyName);
+      return clearSession(), showSection('auth');
+    }
+
+    appendMessage(userMessage, 'You');
+    $('chat-input').value = '';
+    $('send-btn').disabled = true;
+    showTyping();
+
+    try {
+      const body = { message: userMessage };
+      if (isFirstMessageInSession && idealFriendConfig) {
+        body.ideal_friend = idealFriendConfig;
+        body.buddy_name   = buddyName;
+      }
+
+      const { res, data } = await apiFetch('/chat', {
+        method: 'POST',
+        body:   JSON.stringify(body),
+      });
+
+      hideTyping();
+
+      if (res.ok) {
+        appendMessage(data.response, buddyName);
+        if (isFirstMessageInSession) {
+          idealFriendConfig      = null;
+          isFirstMessageInSession = false;
+        }
+      } else if (res.status === 401) {
+        appendMessage('Your session expired. Please log in again.', buddyName);
+        clearSession();
+        setTimeout(() => showSection('auth'), 2000);
+      } else {
+        appendMessage(data.detail || 'Oops! Something went wrong. Please try again.', buddyName);
+      }
+    } catch {
+      hideTyping();
+      appendMessage('Network error. Please check your connection and try again.', buddyName);
+    } finally {
+      $('send-btn').disabled = false;
+      $('chat-input').focus();
+    }
+  });
+
+  $('chat-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      $('chat-form').dispatchEvent(new Event('submit'));
+    }
+  });
+
+  $('logout-button').addEventListener('click', async () => {
+    if (accessToken) {
+      try { await apiFetch('/logout', { method: 'POST' }); } catch {}
+    }
+    clearSession();
+    showSection('auth');
+  });
+
+  tryRestoreSession();
+});
+</script>
+</body>
+</html>

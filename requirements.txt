@@ -1,0 +1,12 @@
+fastapi==0.115.5
+uvicorn[standard]==0.32.1
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+sqlmodel==0.0.21
+psycopg2-binary==2.9.10
+python-dotenv==1.0.1
+langchain-google-genai==2.0.7
+langchain-core==0.3.25
+google-generativeai==0.8.3
+pydantic==2.10.3
+python-multipart==0.0.17
